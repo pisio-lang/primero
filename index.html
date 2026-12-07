@@ -1436,7 +1436,7 @@ const fromItems=(k,o)=>{const T=SY[k].t,L=Object.values(o);
  return o._??''};
 const CFG=()=>{const w=window.PRIMERO_CFG||{},l=load('pCfg',{});return {url:(l.url||w.url||'').replace(/\/+$/,''),key:l.key||w.key||''}};
 let syT=null,syBusy=false,syAgain=false,syErr=false,syAt=load('pSyncAt',0);
-const famCode=()=>load('pFam','');
+const famCode=()=>load('pFam','')||((window.PRIMERO_CFG||{}).trip||'');
 const syOn=()=>{const c=CFG();return !!(c.url&&c.key&&famCode())};
 const api=async(path,opt={})=>{const c=CFG(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(c.url+'/rest/v1/'+path,{...opt,signal:ac.signal,headers:{apikey:c.key,...(/^eyJ/.test(c.key)?{Authorization:'Bearer '+c.key}:{}),'Content-Type':'application/json','x-trip':famCode(),...(opt.headers||{})}});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));const tx=await r.text();return tx?JSON.parse(tx):null}finally{clearTimeout(tm)}};
 const syDot=()=>{const d=$('syncDot');if(!d)return;d.className='syncdot'+(syBusy?' busy':syErr&&syOn()?' err':'');famStatus()};
@@ -1477,14 +1477,14 @@ const famStatus=()=>{const st=$('famSt');if(!st)return;$('famMe').textContent=lo
  if(syAt){const m=Math.round((Date.now()-syAt)/6e4);st.className='ok';st.textContent=m<1?'방금 가족과 맞췄어요':m<60?`${m}분 전에 맞췄어요`:'가족과 연결되어 있어요'}else st.textContent=''};
 const josaRo=w=>{const c=(w||'').charCodeAt((w||'').length-1)-44032;return c>=0&&c<11172&&c%28&&c%28!==8?'으로':'로'};let famPick='';
 const openFam=first=>{famPick=load('pMe','');$('famWho').innerHTML=FAM.map(w=>`<button type="button" data-me="${w}" aria-pressed="${w===famPick}">${w}</button>`).join('');
- const c=CFG();$('famCode').value=famCode();$('famUrl').value=load('pCfg',{}).url||'';$('famKey').value=load('pCfg',{}).key||'';$('famAdv').hidden=!!(window.PRIMERO_CFG&&window.PRIMERO_CFG.url);$('famCodeW').hidden=!(c.url||!$('famAdv').hidden);
+ const c=CFG();$('famCode').value=famCode();$('famUrl').value=load('pCfg',{}).url||'';$('famKey').value=load('pCfg',{}).key||'';$('famAdv').hidden=!!(window.PRIMERO_CFG&&window.PRIMERO_CFG.url);$('famCodeW').hidden=!(c.url||!$('famAdv').hidden)||!!(window.PRIMERO_CFG||{}).trip;
  $('famT').textContent=first?'누가 쓰는 폰인가요?':'가족 공유';$('famLater').textContent=first?'나중에':'닫기';$('famOk').textContent=first?'시작하기':'저장';$('famS').dataset.first=first?1:'';openSheet('famS')};
 $('famWho').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;famPick=b.dataset.me;for(const x of $('famWho').children)x.setAttribute('aria-pressed',x.dataset.me===famPick)});
 $('famNew').addEventListener('click',()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(8));for(const x of r)s+=A[x%A.length];$('famCode').value='PRIMERO-'+s});
 const famDone=()=>{const f=$('famS').dataset.first;closeSheet('famS');if(f&&!load('pTut',0)&&cur==='home')setTimeout(tStart,450)};
 $('famLater').addEventListener('click',()=>{if($('famS').dataset.first)save0('pMeAsked',1);famDone()});
 $('famOk').addEventListener('click',()=>{if(!famPick){$('famWho').animate&&$('famWho').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});return}
- save0('pMe',famPick);save0('pMeAsked',1);const code=$('famCode').value.trim().toUpperCase();if(code!==famCode()){save0('pFam',code);save0('pSnap',{});try{localStorage.removeItem('pPullAt')}catch(e){}}
+ save0('pMe',famPick);save0('pMeAsked',1);const code=$('famCode').value.trim().toUpperCase();if(!$('famCodeW').hidden&&code!==famCode()){save0('pFam',code);save0('pSnap',{});try{localStorage.removeItem('pPullAt')}catch(e){}}
  if(!$('famAdv').hidden){const u=$('famUrl').value.trim(),k=$('famKey').value.trim();save0('pCfg',u||k?{url:u,key:k}:{})}
  famDone();toast(syOn()?'가족 기록을 불러오고 있어요':`${famPick}${josaRo(famPick)} 시작할게요`);famStatus();syncNow()});
 $('setFam').addEventListener('click',()=>{closeSheet('setS');setTimeout(()=>openFam(false),320)});
@@ -1492,7 +1492,7 @@ famStatus();setTimeout(syncNow,1500);
 
 /* 앱 설치 안내 */
 (()=>{const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAnd=/Android/i.test(UA),inKakao=/KAKAOTALK/i.test(UA),inApp=inKakao||/Instagram|FBAN|FBAV|NAVER\(|Line\//i.test(UA),
- stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,mob=isIOS||isAnd;
+ stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,tab=!isIOS&&!isAnd&&navigator.maxTouchPoints>0&&(/Linux/.test(UA)||matchMedia('(any-pointer: coarse)').matches),mob=isIOS||isAnd||tab;
  let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
  if(stand||!mob||window.top!==window)return;let skip=false;try{skip=!!sessionStorage.getItem('pInstSkip')||!!localStorage.getItem('pInstOff')}catch(x){}if(skip)return;
  const url=location.href.split('#')[0];
@@ -1539,7 +1539,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.cam'))return;const g
 
 renderStays();renderMoney();
 const enter=()=>{if(cur)return;$('splash').classList.add('out');$('app').removeAttribute('aria-hidden');show(location.hash.slice(1)||'home','f');if(!load('pMe','')&&!load('pMeAsked',0)&&cur==='home')setTimeout(function w(){if(!$('inst').hidden){setTimeout(w,800);return}openFam(true)},500);else if(!load('pTut',0)&&cur==='home')setTimeout(tStart,600)};
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;try{if(sessionStorage.getItem('pSwR'))return;sessionStorage.setItem('pSwR','1')}catch(x){}location.reload()})}}catch(e){}
 $('splash').addEventListener('click',enter);setTimeout(enter,2800);
 }
 </script>
