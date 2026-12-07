@@ -293,6 +293,14 @@ nav.tab button[aria-current=true] svg{animation:tpop .35s cubic-bezier(.2,1.4,.4
 @media (prefers-reduced-motion:reduce){#p-home.enter>*,.wdot,.ghint,nav.tab button svg{animation:none!important}}
 
 </style>
+<div id="inst" hidden><div class="ib">
+<img class="iico" src="icon-192.png" alt="">
+<b class="brand">Primero</b>
+<p class="isub2">우리 가족 스페인 여행<br>2027. 2. 15 ~ 2. 24</p>
+<div class="isteps" id="iSteps" hidden></div>
+<button type="button" class="ibtn" id="iGo">앱 설치하기</button>
+<button type="button" class="iskip" id="iSkip">먼저 둘러볼게요</button>
+</div><div class="iarrow" id="iArrow" hidden><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div></div>
 <section class="pg" id="p-home">
 <div class="hbar"><span class="mi" id="hIco"></span><span class="wm brand">Primero</span><span class="pv" id="pvBadge" hidden>미리 보기</span><span class="dd" id="dday"></span><button class="gear" type="button" id="gear" aria-label="설정"><i class="syncdot" id="syncDot"></i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
 <div class="now" id="nowCard"></div>
@@ -808,6 +816,23 @@ html.bigtxt .pg>*{zoom:1.17}
 .cityc .tip{margin:0;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:15px 18px}
 .cityc .map{margin:0;background:none;border-radius:0;padding:12px 16px 8px}
 #p-home>*+*{margin-top:12px}
+
+#inst{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 28px calc(env(safe-area-inset-bottom) + 24px);text-align:center;animation:rise .4s both}
+#inst[hidden]{display:none}
+#inst .ib{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center}
+#inst .iico{width:88px;height:88px;border-radius:22px}
+#inst .brand{font-size:30px;margin-top:18px}
+#inst .isub2{margin:8px 0 0;font-size:15.5px;line-height:1.55;color:var(--sub)}
+#inst .ibtn{width:100%;height:56px;margin-top:40px;border-radius:16px;background:var(--red);color:#fff;font-size:17px;font-weight:700}
+#inst .iskip{margin-top:14px;padding:10px;font-size:14.5px;color:var(--sub);font-weight:600}
+#inst .isteps{width:100%;margin-top:32px;background:var(--gr);border-radius:20px;padding:6px 0;text-align:left}
+#inst .isteps div{display:flex;align-items:center;gap:12px;padding:13px 18px;font-size:15.5px;font-weight:600;line-height:1.4}
+#inst .isteps div+div{border-top:1px solid var(--line)}
+#inst .isteps i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center}
+#inst .isteps svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:0 2px}
+#inst .iarrow{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);margin-left:-18px;width:36px;height:36px;animation:ibob 1.1s ease-in-out infinite alternate}
+#inst .iarrow svg{width:36px;height:36px;fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ibob{to{transform:translateY(8px)}}
 </style>
 <div id="tut" role="dialog" aria-label="사용법 안내"><div class="spot" id="tSpot"></div><div class="bub" id="tBub"><div class="st" id="tSt"></div><h4 id="tTi"></h4><p id="tTx"></p><div class="tb"><div class="dots2" id="tDots"></div><button type="button" class="skip" id="tSkip">건너뛰기</button><button type="button" class="nx" id="tNext">다음</button></div></div></div>
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU" hidden>되돌리기</button></div>
@@ -1464,6 +1489,26 @@ $('famOk').addEventListener('click',()=>{if(!famPick){$('famWho').animate&&$('fa
  famDone();toast(syOn()?'가족 기록을 불러오고 있어요':`${famPick}${josaRo(famPick)} 시작할게요`);famStatus();syncNow()});
 $('setFam').addEventListener('click',()=>{closeSheet('setS');setTimeout(()=>openFam(false),320)});
 famStatus();setTimeout(syncNow,1500);
+
+/* 앱 설치 안내 */
+(()=>{const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAnd=/Android/i.test(UA),inKakao=/KAKAOTALK/i.test(UA),inApp=inKakao||/Instagram|FBAN|FBAV|NAVER\(|Line\//i.test(UA),
+ stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,mob=isIOS||isAnd;
+ let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
+ if(stand||!mob||window.top!==window)return;let skip=false;try{skip=!!sessionStorage.getItem('pInstSkip')||!!localStorage.getItem('pInstOff')}catch(x){}if(skip)return;
+ const url=location.href.split('#')[0];
+ if(inKakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);if(isAnd)setTimeout(()=>{location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'},900)}
+ const I=$('inst'),st=$('iSteps'),go=$('iGo');I.hidden=false;
+ const SH='<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>',PL='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',MN='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>';
+ const steps=a=>{st.innerHTML=a.map((t,k)=>`<div><i>${k+1}</i><span>${t}</span></div>`).join('');st.hidden=false};
+ const iosOk=isIOS&&/Safari/.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA)&&!inApp;
+ if(inApp)steps([isIOS?'오른쪽 아래 메뉴에서 Safari로 열어 주세요':'오른쪽 위 메뉴에서 다른 브라우저로 열어 주세요','열린 화면에서 앱 설치하기를 눌러 주세요']),go.hidden=true;
+ go.addEventListener('click',async()=>{
+  if(bip){bip.prompt();const r=await bip.userChoice;bip=null;if(r.outcome==='accepted'){st.hidden=true;$('iSkip').hidden=true;go.hidden=true;document.querySelector('#inst .isub2').innerHTML='설치했어요<br>홈 화면의 Primero로 열어 주세요'}return}
+  if(isIOS){steps(iosOk?[`아래쪽 공유 버튼 ${SH}을 눌러요`,`홈 화면에 추가 ${PL}를 눌러요`,'오른쪽 위 추가를 누르면 끝이에요']:[`주소창 옆 공유 버튼 ${SH}을 눌러요`,`홈 화면에 추가 ${PL}를 눌러요`,'추가를 누르면 끝이에요']);$('iArrow').hidden=!iosOk;go.textContent='다 했어요';go.onclick=()=>{I.hidden=true};return}
+  steps([`오른쪽 위 메뉴 ${MN}를 눌러요`,'앱 설치 또는 홈 화면에 추가를 눌러요','설치를 누르면 끝이에요']);go.textContent='다 했어요';go.onclick=()=>{I.hidden=true}});
+ addEventListener('appinstalled',()=>{st.hidden=true;$('iArrow').hidden=true;go.hidden=true;$('iSkip').hidden=true;document.querySelector('#inst .isub2').innerHTML='설치했어요<br>홈 화면의 Primero로 열어 주세요'});
+ $('iSkip').addEventListener('click',()=>{try{sessionStorage.setItem('pInstSkip','1')}catch(x){}I.hidden=true});
+})();
 /* 화면 이동 */
 const PAGES=['home','days','stays','money','money-due','money-paid','money-local','money-cash','info','es','sos','wish','gracias','tips'];
 const FULL=['taxi','gracias','checkin'];
@@ -1493,7 +1538,7 @@ addEventListener('hashchange',()=>{const r=location.hash.slice(1)||'home';if(r!=
 document.addEventListener('click',e=>{if(e.target.closest('.cam'))return;const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}if(e.target.closest('[data-back]')){if(history.length>1&&depth(cur))history.back();else go(parent(cur))}});
 
 renderStays();renderMoney();
-const enter=()=>{if(cur)return;$('splash').classList.add('out');$('app').removeAttribute('aria-hidden');show(location.hash.slice(1)||'home','f');if(!load('pMe','')&&!load('pMeAsked',0)&&cur==='home')setTimeout(()=>openFam(true),500);else if(!load('pTut',0)&&cur==='home')setTimeout(tStart,600)};
+const enter=()=>{if(cur)return;$('splash').classList.add('out');$('app').removeAttribute('aria-hidden');show(location.hash.slice(1)||'home','f');if(!load('pMe','')&&!load('pMeAsked',0)&&cur==='home')setTimeout(function w(){if(!$('inst').hidden){setTimeout(w,800);return}openFam(true)},500);else if(!load('pTut',0)&&cur==='home')setTimeout(tStart,600)};
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 $('splash').addEventListener('click',enter);setTimeout(enter,2800);
 }
